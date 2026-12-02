@@ -1190,9 +1190,8 @@ const EN = {
   "Zalogowany:": "Signed in:", "Wyloguj": "Sign out", "Wybierz dziedzinę": "Choose a subject",
   "Postęp zapisuje się na Twoim koncie – możesz uczyć się na kilku urządzeniach.": "Progress is saved to your account – you can study on several devices.",
   "← Dziedziny": "← Subjects", "Dziedzina": "Subject", "Wybierz dział": "Choose a section", "Wybierz grupę": "Choose a group", "Zakładki działu": "Section tabs", "Mięśnie na rysunkach": "Muscles in illustrations", "Funkcje mięśni": "Muscle functions",
-  "funkcje mięśnia": "muscle functions", "pytanie": "question", "Przedramię – grupa przednia": "Forearm – anterior group", "Przedramię – grupa boczna": "Forearm – lateral group",
-  "Przedramię – grupa tylna": "Forearm – posterior group", "mięśnie przedniej grupy przedramienia": "muscles of the anterior forearm group",
-  "mięśnie bocznej grupy przedramienia": "muscles of the lateral forearm group", "mięśnie tylnej grupy przedramienia": "muscles of the posterior forearm group",
+  "funkcje mięśnia": "muscle functions", "pytanie": "question", "Przedramię": "Forearm", "mięśnie przedramienia (grupa przednia, boczna i tylna)": "muscles of the forearm (anterior, lateral and posterior groups)",
+  "Ramię": "Arm", "Ręka": "Hand", "mięśnie kłębu, kłębika i grupy środkowej": "thenar, hypothenar and middle group muscles", "mięśnie ramienia": "muscles of the arm",
   "funkcje mięśni kończyny górnej": "functions of the upper limb muscles", "funkcje mięśni kończyny dolnej": "functions of the lower limb muscles",
   "funkcje mięśni wyrazowych (mimicznych) głowy": "functions of the muscles of facial expression", "funkcje mięśni grzbietu": "functions of the back muscles", "← Grupy": "← Groups", "Grupa": "Group",
   "wkrótce": "soon", "✓ wszystkie porcje": "✓ all sets", "zacznij od nowa": "start over", "schemat SuperMemo": "SuperMemo scheme",
@@ -3015,11 +3014,28 @@ const viewOf = card => card.x && card.x.alts ? card.x.alts[(card.n || 0) % card.
 for (const g of MIESNIE) g.rounds.push({ id: g.allId, name: "Powtórka całości", range: "wszystkie mięśnie razem",
   words: g.rounds.flatMap(r => r.words) });
 // Układ mięśniowy › Funkcje mięśni: pytanie o czynność mięśnia, odpowiedź do odsłonięcia (bez wpisywania).
-// x.fn – fiszka tekstowa z pytaniem (w dziedzinie z rysunkami). Źródło: kurs „Więcej niż LEK”, lekcja „Mięśnie przedramienia”.
+// x.fn – fiszka tekstowa z pytaniem (w dziedzinie z rysunkami). Źródło: kurs „Więcej niż LEK”, lekcje o mięśniach obręczy barkowej, ramienia, przedramienia i ręki.
 const SNW = "Staw promieniowo-nadgarstkowy i śródnadgarstkowy";
-const fnQ = (gen, ans) => [`Jakie są funkcje mięśnia ${gen}?`, ans.join("\n"), { fn: 1 }];
+// gen: dopełniacz nazwy („nawrotnego obłego”) albo całe określenie, gdy to kilka mięśni („mięśni glistowatych”)
+const fnQ = (gen, ans) => [`Jakie są funkcje ${gen.startsWith("mięśni ") ? gen : "mięśnia " + gen}?`, ans.join("\n"), { fn: 1 }];
 const MF_KONCZYNA_GORNA = [
-  { id: "mf-kg-przod", name: "Przedramię – grupa przednia", range: "mięśnie przedniej grupy przedramienia", words: [
+  { id: "mf-kg-obrecz", name: "Obręcz barkowa", range: "mięśnie obręczy barkowej", words: [
+    fnQ("naramiennego", ["Staw ramienny:", "– część obojczykowa: rotacja wewnętrzna i zgięcie", "– część barkowa: odwodzenie",
+      "– część grzebieniowa: rotacja zewnętrzna i wyprost"]),
+    fnQ("nadgrzebieniowego", ["Staw ramienny: odwodzenie, rotacja zewnętrzna i zgięcie (napinanie torebki)"]),
+    fnQ("podgrzebieniowego", ["Staw ramienny: rotacja zewnętrzna, odwodzenie i prostowanie (napinanie torebki)"]),
+    fnQ("obłego mniejszego", ["Staw ramienny: rotacja zewnętrzna (napinanie torebki)"]),
+    fnQ("obłego większego", ["Staw ramienny: wyprost, przywodzenie i rotacja wewnętrzna"]),
+    fnQ("podłopatkowego", ["Staw ramienny: rotacja wewnętrzna i przywodzenie"]),
+  ] },
+  { id: "mf-kg-ramie", name: "Ramię", range: "mięśnie ramienia", words: [
+    fnQ("kruczo-ramiennego", ["Staw ramienny: zgięcie, przywodzenie i rotacja wewnętrzna lub zewnętrzna (zależnie od położenia)"]),
+    fnQ("dwugłowego ramienia", ["Staw ramienny: zgięcie", "– głowa długa: odwodzenie i rotacja wewnętrzna", "– głowa krótka: przywodzenie",
+      "Staw łokciowy: zgięcie, odwracanie", "Rozcięgno napina powięź przedramienia, zwiększając siłę działania na staw łokciowy"]),
+    fnQ("ramiennego", ["Staw łokciowy: zgięcie"]),
+    fnQ("trójgłowego ramienia", ["Staw ramienny (tylko głowa długa): wyprost i przywiedzenie", "Staw łokciowy (wszystkie głowy): wyprost"]),
+  ] },
+  { id: "mf-kg-przedramie", name: "Przedramię", range: "mięśnie przedramienia (grupa przednia, boczna i tylna)", words: [
     fnQ("nawrotnego obłego", ["Staw łokciowy: nawracanie (pronacja), zgięcie"]),
     fnQ("zginacza promieniowego nadgarstka", [`${SNW}: zgięcie dłoniowe, odwodzenie promieniowe`, "Staw łokciowy (nieznaczny wpływ): zginanie"]),
     fnQ("dłoniowego długiego", ["Staw łokciowy: zgięcie i nawracanie", "Napinanie rozcięgna dłoniowego → zgięcie stawów ręki i stawów śródręczno-paliczkowych"]),
@@ -3031,14 +3047,10 @@ const MF_KONCZYNA_GORNA = [
     fnQ("zginacza długiego kciuka", [`${SNW}: zgięcie dłoniowe, odwodzenie`, "Staw nadgarstkowo-śródręczny kciuka: przeciwstawianie",
       "Staw śródręczno-paliczkowy i międzypaliczkowy kciuka: zgięcie"]),
     fnQ("nawrotnego czworobocznego", ["Stawy promieniowo-łokciowe: nawracanie przedramienia"]),
-  ] },
-  { id: "mf-kg-bok", name: "Przedramię – grupa boczna", range: "mięśnie bocznej grupy przedramienia", words: [
     fnQ("ramienno-promieniowego", ["Staw łokciowy: zgięcie", "Stawy promieniowo-łokciowe: nawracanie lub odwracanie (zależnie od położenia przedramienia)"]),
     fnQ("prostownika promieniowego długiego nadgarstka", ["Staw łokciowy: zgięcie", "Stawy promieniowo-łokciowe: nawracanie", `${SNW}: zgięcie grzbietowe, odwodzenie`]),
     fnQ("prostownika promieniowego krótkiego nadgarstka", ["Staw łokciowy: zginanie (nieznaczne)", `${SNW}: zgięcie grzbietowe, odwodzenie`]),
     fnQ("odwracacza", ["Stawy promieniowo-łokciowe: odwracanie"]),
-  ] },
-  { id: "mf-kg-tyl", name: "Przedramię – grupa tylna", range: "mięśnie tylnej grupy przedramienia", words: [
     fnQ("łokciowego", ["Staw łokciowy: wyprost"]),
     fnQ("prostownika łokciowego nadgarstka", [`${SNW}: zgięcie grzbietowe, przywodzenie`]),
     fnQ("prostownika palców", [`${SNW}: zgięcie grzbietowe, przywodzenie (niewielkie)`, "Stawy śródręczno-paliczkowe: wyprost, odwodzenie palców"]),
@@ -3050,6 +3062,24 @@ const MF_KONCZYNA_GORNA = [
     fnQ("prostownika długiego kciuka", [`${SNW}: zgięcie grzbietowe (słabe)`, "Stawy promieniowo-łokciowe: odwracanie",
       "Staw nadgarstkowo-śródręczny kciuka: przywodzenie, odprowadzanie kciuka", "Staw śródręczno-paliczkowy i międzypaliczkowy kciuka: wyprost"]),
     fnQ("prostownika wskaziciela", [`${SNW}: zgięcie grzbietowe, odwodzenie`, "Stawy palca wskazującego: wyprost, przywodzenie (w stawach śródręczno-paliczkowych)"]),
+  ] },
+  { id: "mf-kg-reka", name: "Ręka", range: "mięśnie kłębu, kłębika i grupy środkowej", words: [
+    fnQ("odwodziciela krótkiego kciuka", ["Staw nadgarstkowo-śródręczny kciuka: odwodzenie i przeciwstawianie",
+      "Staw śródręczno-paliczkowy kciuka: zgięcie", "Staw międzypaliczkowy kciuka: wyprost (przez rozcięgno grzbietowe)"]),
+    fnQ("przeciwstawiacza kciuka", ["Staw nadgarstkowo-śródręczny kciuka: przeciwstawianie i przywodzenie"]),
+    fnQ("zginacza krótkiego kciuka", ["Staw nadgarstkowo-śródręczny kciuka (zależnie od położenia palca): przywodzenie lub odwodzenie albo przeciwstawianie",
+      "Staw śródręczno-paliczkowy kciuka: zgięcie"]),
+    fnQ("przywodziciela kciuka", ["Staw nadgarstkowo-śródręczny kciuka: przywodzenie i przeciwstawianie", "Staw śródręczno-paliczkowy kciuka: zgięcie"]),
+    fnQ("dłoniowego krótkiego", ["Marszczenie skóry na brzegu łokciowym dłoni", "Ochrona naczyń łokciowych i nerwu łokciowego"]),
+    fnQ("odwodziciela palca małego", ["Staw śródręczno-paliczkowy palca V: odwodzenie i zgięcie", "Stawy międzypaliczkowe palca V: wyprost"]),
+    fnQ("zginacza krótkiego palca małego", ["Staw śródręczno-paliczkowy palca V: zgięcie"]),
+    fnQ("przeciwstawiacza palca małego", ["Staw nadgarstkowo-śródręczny palca V: przeciwstawianie palca V (nieznaczne, ale możliwe do wyćwiczenia)"]),
+    fnQ("mięśni glistowatych", ["Stawy śródręczno-paliczkowe palców II–V: zgięcie",
+      "Stawy międzypaliczkowe bliższe i dalsze palców II–V: wyprost (przez rozcięgna grzbietowe)"]),
+    fnQ("mięśni międzykostnych dłoniowych", ["Stawy śródręczno-paliczkowe palców II, IV i V: zgięcie, przywodzenie palców II, IV i V do palca III",
+      "Stawy międzypaliczkowe bliższe i dalsze palców II, IV i V: wyprost (przez rozcięgna grzbietowe)"]),
+    fnQ("mięśni międzykostnych grzbietowych", ["Stawy śródręczno-paliczkowe palców II, III i IV: zgięcie, odwodzenie, ustalanie palca III (przy równoczesnym skurczu mięśni II i III)",
+      "Stawy międzypaliczkowe bliższe i dalsze palców II, III i IV: wyprost (przez rozcięgna grzbietowe)"]),
   ] },
 ];
 // te same grupy co w zakładce z rysunkami; puste grupy pokazują się jako „wkrótce”
