@@ -154,6 +154,9 @@ header.top h1.group { font-size: clamp(34px, 7.5vw, 48px); }
 .subhead:first-child { border-top: 0; }
 .subhead + .round { border-top: 0; }
 .round.soon { cursor: default; opacity: .6; }
+.gtabs { align-self: flex-start; flex-wrap: wrap; }
+.prompt.q { font-size: clamp(24px, 5.5vw, 34px); }
+.answer .text.fn { font-size: 17px; line-height: 1.5; white-space: pre-line; text-align: left; }
 .round.soon:hover { background: transparent; }
 /* dziedziny: osobne karty z odstępem zamiast jednej wspólnej listy */
 .rounds.separate { background: none; border: 0; box-shadow: none; overflow: visible; border-radius: 0; gap: 14px; }
@@ -858,6 +861,7 @@ footer { font-size: 12.5px; color: var(--muted); text-align: center; }
       <h1 class="group" id="g-title"></h1>
       <p id="g-sub"></p>
     </header>
+    <div class="seg gtabs" id="g-tabs" role="tablist" aria-label="Zakładki działu" hidden></div>
     <span class="eyebrow">Wybierz grupę</span>
     <div class="rounds" id="groups"></div>
   </section>
@@ -1185,7 +1189,12 @@ const EN = {
     "Cards you know come back less and less often. Those you don't remember reappear shortly. A card is mastered after four successful reviews in a row (SuperMemo scheme) or after the number of correct answers you choose.",
   "Zalogowany:": "Signed in:", "Wyloguj": "Sign out", "Wybierz dziedzinę": "Choose a subject",
   "Postęp zapisuje się na Twoim koncie – możesz uczyć się na kilku urządzeniach.": "Progress is saved to your account – you can study on several devices.",
-  "← Dziedziny": "← Subjects", "Dziedzina": "Subject", "Wybierz dział": "Choose a section", "Wybierz grupę": "Choose a group", "← Grupy": "← Groups", "Grupa": "Group",
+  "← Dziedziny": "← Subjects", "Dziedzina": "Subject", "Wybierz dział": "Choose a section", "Wybierz grupę": "Choose a group", "Zakładki działu": "Section tabs", "Mięśnie na rysunkach": "Muscles in illustrations", "Funkcje mięśni": "Muscle functions",
+  "funkcje mięśnia": "muscle functions", "pytanie": "question", "Przedramię – grupa przednia": "Forearm – anterior group", "Przedramię – grupa boczna": "Forearm – lateral group",
+  "Przedramię – grupa tylna": "Forearm – posterior group", "mięśnie przedniej grupy przedramienia": "muscles of the anterior forearm group",
+  "mięśnie bocznej grupy przedramienia": "muscles of the lateral forearm group", "mięśnie tylnej grupy przedramienia": "muscles of the posterior forearm group",
+  "funkcje mięśni kończyny górnej": "functions of the upper limb muscles", "funkcje mięśni kończyny dolnej": "functions of the lower limb muscles",
+  "funkcje mięśni wyrazowych (mimicznych) głowy": "functions of the muscles of facial expression", "funkcje mięśni grzbietu": "functions of the back muscles", "← Grupy": "← Groups", "Grupa": "Group",
   "wkrótce": "soon", "✓ wszystkie porcje": "✓ all sets", "zacznij od nowa": "start over", "schemat SuperMemo": "SuperMemo scheme",
   "Kierunek pytań": "Question direction", "na zmianę": "alternating", "losowa kolejność": "random order", "Zaliczenie": "Passing", "Tryb nauki": "Learning mode",
   "własna liczba": "custom number", "Mniej dobrych odpowiedzi": "Fewer correct answers", "Więcej dobrych odpowiedzi": "More correct answers",
@@ -1289,7 +1298,7 @@ const EN_NUM = [   // liczba + odmieniony rzeczownik → liczba pojedyncza / mno
   [["dobrej odpowiedzi", "dobrych odpowiedziach", "dobra odpowiedź", "dobre odpowiedzi", "dobrych odpowiedzi"], "correct answer", "correct answers"],
   [["fiszka", "fiszki", "fiszek"], "card", "cards"], [["słówko", "słówka", "słówek"], "word", "words"],
   [["rozpoznanie", "rozpoznania", "rozpoznań"], "diagnosis", "diagnoses"], [["pozycja", "pozycje", "pozycji"], "position", "positions"],
-  [["grupa", "grupy", "grup"], "group", "groups"], [["zestaw", "zestawy", "zestawów"], "deck", "decks"],
+  [["grupa", "grupy", "grup"], "group", "groups"], [["zakładka", "zakładki", "zakładek"], "tab", "tabs"], [["zestaw", "zestawy", "zestawów"], "deck", "decks"],
   [["rysunek", "rysunki", "rysunków"], "drawing", "drawings"], [["porcja", "porcje", "porcji", "porcjach"], "set", "sets"],
   [["osoba", "osoby", "osób"], "person", "people"], [["aktywna", "aktywne", "aktywnych"], "active", "active"],
   [["wejście", "wejścia", "wejść"], "visit", "visits"], [["odpowiedź", "odpowiedzi"], "answer", "answers"],
@@ -3005,6 +3014,53 @@ mergeViews(SW_KONCZYNA_GORNA); mergeViews(SW_KONCZYNA_DOLNA); mergeViews(MI_KONC
 const viewOf = card => card.x && card.x.alts ? card.x.alts[(card.n || 0) % card.x.alts.length] : card.x;
 for (const g of MIESNIE) g.rounds.push({ id: g.allId, name: "Powtórka całości", range: "wszystkie mięśnie razem",
   words: g.rounds.flatMap(r => r.words) });
+// Układ mięśniowy › Funkcje mięśni: pytanie o czynność mięśnia, odpowiedź do odsłonięcia (bez wpisywania).
+// x.fn – fiszka tekstowa z pytaniem (w dziedzinie z rysunkami). Źródło: kurs „Więcej niż LEK”, lekcja „Mięśnie przedramienia”.
+const SNW = "Staw promieniowo-nadgarstkowy i śródnadgarstkowy";
+const fnQ = (gen, ans) => [`Jakie są funkcje mięśnia ${gen}?`, ans.join("\n"), { fn: 1 }];
+const MF_KONCZYNA_GORNA = [
+  { id: "mf-kg-przod", name: "Przedramię – grupa przednia", range: "mięśnie przedniej grupy przedramienia", words: [
+    fnQ("nawrotnego obłego", ["Staw łokciowy: nawracanie (pronacja), zgięcie"]),
+    fnQ("zginacza promieniowego nadgarstka", [`${SNW}: zgięcie dłoniowe, odwodzenie promieniowe`, "Staw łokciowy (nieznaczny wpływ): zginanie"]),
+    fnQ("dłoniowego długiego", ["Staw łokciowy: zgięcie i nawracanie", "Napinanie rozcięgna dłoniowego → zgięcie stawów ręki i stawów śródręczno-paliczkowych"]),
+    fnQ("zginacza łokciowego nadgarstka", [`${SNW}: zgięcie dłoniowe, przywodzenie (odchylenie łokciowe)`]),
+    fnQ("zginacza powierzchownego palców", ["Staw łokciowy (minimalne działanie): zgięcie", `${SNW}: zgięcie dłoniowe`,
+      "Stawy palców II–V: zgięcie w stawach śródręczno-paliczkowych i międzypaliczkowych bliższych, przywodzenie palców do palca III w stawach śródręczno-paliczkowych"]),
+    fnQ("zginacza głębokiego palców", [`${SNW}: zgięcie dłoniowe, przywodzenie łokciowe`,
+      "Stawy palców II–V: zgięcie w stawach śródręczno-paliczkowych, międzypaliczkowych bliższych i międzypaliczkowych dalszych; przywodzenie w stawach śródręczno-paliczkowych (pośrednio)"]),
+    fnQ("zginacza długiego kciuka", [`${SNW}: zgięcie dłoniowe, odwodzenie`, "Staw nadgarstkowo-śródręczny kciuka: przeciwstawianie",
+      "Staw śródręczno-paliczkowy i międzypaliczkowy kciuka: zgięcie"]),
+    fnQ("nawrotnego czworobocznego", ["Stawy promieniowo-łokciowe: nawracanie przedramienia"]),
+  ] },
+  { id: "mf-kg-bok", name: "Przedramię – grupa boczna", range: "mięśnie bocznej grupy przedramienia", words: [
+    fnQ("ramienno-promieniowego", ["Staw łokciowy: zgięcie", "Stawy promieniowo-łokciowe: nawracanie lub odwracanie (zależnie od położenia przedramienia)"]),
+    fnQ("prostownika promieniowego długiego nadgarstka", ["Staw łokciowy: zgięcie", "Stawy promieniowo-łokciowe: nawracanie", `${SNW}: zgięcie grzbietowe, odwodzenie`]),
+    fnQ("prostownika promieniowego krótkiego nadgarstka", ["Staw łokciowy: zginanie (nieznaczne)", `${SNW}: zgięcie grzbietowe, odwodzenie`]),
+    fnQ("odwracacza", ["Stawy promieniowo-łokciowe: odwracanie"]),
+  ] },
+  { id: "mf-kg-tyl", name: "Przedramię – grupa tylna", range: "mięśnie tylnej grupy przedramienia", words: [
+    fnQ("łokciowego", ["Staw łokciowy: wyprost"]),
+    fnQ("prostownika łokciowego nadgarstka", [`${SNW}: zgięcie grzbietowe, przywodzenie`]),
+    fnQ("prostownika palców", [`${SNW}: zgięcie grzbietowe, przywodzenie (niewielkie)`, "Stawy śródręczno-paliczkowe: wyprost, odwodzenie palców"]),
+    fnQ("prostownika palca małego", ["Stawy palca V: wyprost, przywodzenie"]),
+    fnQ("odwodziciela długiego kciuka", [`${SNW}: zgięcie grzbietowe, odwodzenie`, "Stawy promieniowo-łokciowe: odwracanie",
+      "Staw nadgarstkowo-śródręczny kciuka: odwodzenie i odprowadzanie kciuka"]),
+    fnQ("prostownika krótkiego kciuka", [`${SNW}: odwodzenie, odprowadzanie kciuka`, "Stawy promieniowo-łokciowe: odwracanie",
+      "Staw nadgarstkowo-śródręczny kciuka: odwodzenie", "Staw śródręczno-paliczkowy kciuka: wyprost"]),
+    fnQ("prostownika długiego kciuka", [`${SNW}: zgięcie grzbietowe (słabe)`, "Stawy promieniowo-łokciowe: odwracanie",
+      "Staw nadgarstkowo-śródręczny kciuka: przywodzenie, odprowadzanie kciuka", "Staw śródręczno-paliczkowy i międzypaliczkowy kciuka: wyprost"]),
+    fnQ("prostownika wskaziciela", [`${SNW}: zgięcie grzbietowe, odwodzenie`, "Stawy palca wskazującego: wyprost, przywodzenie (w stawach śródręczno-paliczkowych)"]),
+  ] },
+];
+// te same grupy co w zakładce z rysunkami; puste grupy pokazują się jako „wkrótce”
+const MIESNIE_FN = [
+  { id: "mf-kg", name: "Kończyna górna", range: "funkcje mięśni kończyny górnej", rounds: MF_KONCZYNA_GORNA, allId: "mf-kg-all", fn: true },
+  { id: "mf-kd", name: "Kończyna dolna", range: "funkcje mięśni kończyny dolnej", rounds: [], allId: "mf-kd-all", fn: true },
+  { id: "mf-gl", name: "Głowa", range: "funkcje mięśni wyrazowych (mimicznych) głowy", rounds: [], allId: "mf-gl-all", fn: true },
+  { id: "mf-gr", name: "Grzbiet", range: "funkcje mięśni grzbietu", rounds: [], allId: "mf-gr-all", fn: true },
+];
+for (const g of MIESNIE_FN) g.rounds.push({ id: g.allId, name: "Powtórka całości", range: "wszystkie mięśnie razem",
+  words: g.rounds.flatMap(r => r.words) });
 for (const g of STAWY) g.rounds.push({ id: g.allId, name: "Powtórka całości", range: "wszystkie więzadła razem",
   words: g.rounds.flatMap(r => r.words) });
 for (const g of ANATOMIA) {
@@ -3151,12 +3207,14 @@ const SECTIONS = [
     ] },
   { id: "anatomia", name: "Anatomia prawidłowa", desc: "Struktury kości, stawów, więzadeł i mięśni na rysunkach", images: true,
     sides: { a: "wskazana struktura", b: "nazwa", aIn: "wskazana struktura", bIn: "nazwę struktury", italicA: false },
-    unit: ["fiszka", "fiszki", "fiszek"], groups: [...ANATOMIA, ...STAWY, ...MIESNIE],
+    unit: ["fiszka", "fiszki", "fiszek"], groups: [...ANATOMIA, ...STAWY, ...MIESNIE, ...MIESNIE_FN],
     // dodatkowy poziom: dział → grupy → porcje
     parts: [
       { id: "kostny", name: "Układ kostny", desc: "Kości kończyn, czaszki i kręgosłupa", groups: ANATOMIA },
       { id: "wiezadla", name: "Stawy i więzadła", desc: "Więzadła i torebki stawowe", groups: STAWY },
-      { id: "miesniowy", name: "Układ mięśniowy", desc: "Mięśnie kończyn, głowy i grzbietu", groups: MIESNIE },
+      { id: "miesniowy", name: "Układ mięśniowy", desc: "Mięśnie kończyn, głowy i grzbietu", groups: [...MIESNIE, ...MIESNIE_FN],
+        // zakładki w widoku grup działu (każda ma własne grupy)
+        tabs: [{ name: "Mięśnie na rysunkach", groups: MIESNIE }, { name: "Funkcje mięśni", groups: MIESNIE_FN }] },
     ] },
   { id: "ruch", name: "Kształcenie ruchowe", desc: "Nazewnictwo pozycji i ćwiczeń gimnastycznych na rysunkach", images: true,
     sides: { a: "pozycja na rysunku", b: "nazwa", aIn: "pozycja na rysunku", bIn: "nazwę pozycji", italicA: false, ansLabel: "nazwa pozycji" },
@@ -4516,7 +4574,8 @@ $("g-back").addEventListener("click", () => S.parts ? renderParts() : renderSect
 
 // ---------- działy (dodatkowy poziom w dziedzinie) ----------
 let P = null;   // wybrany dział (np. układ kostny); null, gdy dziedzina nie ma działów
-const groupsOf = () => (P ? P.groups : S.groups);
+const groupsOf = () => (P ? (P.tabs ? P.tabs[P.tabI || 0].groups : P.groups) : S.groups);
+const tabOf = (pt, g) => pt && pt.tabs ? Math.max(0, pt.tabs.findIndex(t => t.groups.includes(g))) : 0;
 function renderParts() {
   if (!user) return showLogin();
   $("p-title").textContent = S.name;
@@ -4529,6 +4588,7 @@ function renderParts() {
       <span class="meta"><span class="chip">wkrótce</span></span><span class="range">${esc(pt.desc)}</span></div>`;
     const done = rounds.filter(r => store.done.includes(r.id) && !store.rounds[r.id]).length;
     const chip = done ? `<span class="chip prog">${done}/${rounds.length} porcji ukończone</span>`
+      : pt.tabs ? `<span class="chip">${pt.tabs.length} ${plural(pt.tabs.length, "zakładka", "zakładki", "zakładek")}</span>`
       : `<span class="chip">${pt.groups.length} ${plural(pt.groups.length, "grupa", "grupy", "grup")}</span>`;
     return `<button type="button" class="round" data-part="${i}">
       <span class="num">${i + 1}</span><span class="name">${esc(pt.name)}</span>
@@ -4538,7 +4598,7 @@ function renderParts() {
   show("parts");
 }
 $("parts").addEventListener("click", e => {
-  const b = e.target.closest("[data-part]"); if (b) { P = S.parts[+b.dataset.part]; renderGroups(); }
+  const b = e.target.closest("[data-part]"); if (b) { P = S.parts[+b.dataset.part]; P.tabI = tabOf(P, G); renderGroups(); }
 });
 $("p-back").addEventListener("click", renderSections);
 
@@ -4550,9 +4610,15 @@ function renderGroups() {
   $("g-title").textContent = P ? P.name : S.name;
   $("g-sub").textContent = P ? P.desc : S.desc;
   $("g-back").textContent = P ? `← ${S.name}` : "← Dziedziny";
+  $("g-tabs").hidden = !(P && P.tabs);
+  if (P && P.tabs) $("g-tabs").innerHTML = P.tabs.map((t, i) =>
+    `<button type="button" role="tab" data-tab="${i}" aria-pressed="${i === (P.tabI || 0)}" aria-selected="${i === (P.tabI || 0)}">${esc(t.name)}</button>`).join("");
   $("groups").innerHTML = groupsOf().map((g, i) => {
     const parts = g.rounds.filter(r => r.id !== g.allId);
     const words = parts.reduce((n, r) => n + r.words.length, 0);
+    if (!words) return `<div class="round soon" aria-disabled="true">
+      <span class="num">${ROMAN[i] || i + 1}</span><span class="name">${g.name}</span>
+      <span class="meta"><span class="chip">wkrótce</span></span><span class="range">${g.range}</span></div>`;
     const done = parts.filter(r => store.done.includes(r.id) && !store.rounds[r.id]).length;
     const busy = g.rounds.some(r => store.rounds[r.id]);
     const chip = done === parts.length ? `<span class="chip done">✓ wszystkie porcje</span>`
@@ -4572,6 +4638,9 @@ function openGroup(i) {
   store.group = G.id; save();
   renderHome();
 }
+$("g-tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (b && P) { P.tabI = +b.dataset.tab; renderGroups(); }
+});
 $("groups").addEventListener("click", e => {
   const b = e.target.closest("[data-group]"); if (b) openGroup(+b.dataset.group);
 });
@@ -4606,10 +4675,10 @@ function renderHome() {
   $("rounds").innerHTML = ROUNDS.slice(0, nG).map((r, i) =>
     (r.sub && r.sub !== (ROUNDS[i - 1] || {}).sub ? `<div class="subhead">${esc(r.sub)}</div>` : "") + roundHTML(r, i)).join("")
     // własne zestawy: pod wszystkimi porcjami, na końcu przycisk tworzenia nowego
-    + `<div class="subhead">Twoje zestawy</div>` + ROUNDS.slice(nG).map((r, i) => roundHTML(r, nG + i)).join("")
+    + (G.fn ? "" : `<div class="subhead">Twoje zestawy</div>` + ROUNDS.slice(nG).map((r, i) => roundHTML(r, nG + i)).join("")
     + `<button type="button" class="round newset" data-newset="1"><span class="num">+</span>
       <span class="name">Utwórz własny zestaw</span><span class="meta"></span>
-      <span class="range">${S.images ? "wybierz rysunki – zestaw obejmie wszystkie fiszki z nich" : `wybierz ${unitOf()[1]} z tej grupy`}</span></button>`;
+      <span class="range">${S.images ? "wybierz rysunki – zestaw obejmie wszystkie fiszki z nich" : `wybierz ${unitOf()[1]} z tej grupy`}</span></button>`);
   show("home");
   function roundHTML(r, i) {
     if (!r.words.length) return `<div class="round soon${r.id === G.allId ? " all" : ""}" aria-disabled="true">
@@ -4680,7 +4749,7 @@ function cardViews(w) {
 const setKeys = (w, g) => byImages(g) ? cardViews(w).map(v => v.img) : [w[0]];
 // zakres: { sec, groups, g } – g tylko przy zestawie jednej grupy
 const groupScope = g => ({ sec: g.section, groups: [g], g });
-const sectionScope = sec => ({ sec, groups: sec.groups.filter(g => g.rounds.some(r => r.words.length)), g: null });
+const sectionScope = sec => ({ sec, groups: sec.groups.filter(g => !g.fn && g.rounds.some(r => r.words.length)), g: null });
 function scopeOf(z) {
   if (z.g) { const g = groupById(z.g); return g ? groupScope(g) : null; }
   const sec = sectionById(z.s); return sec ? sectionScope(sec) : null;
@@ -4705,6 +4774,7 @@ const partOf = g => (g.section.parts || []).find(pt => pt.groups.includes(g)) ||
 const groupLabel = g => (partOf(g) ? partOf(g).name + " › " : "") + g.name;
 function enterGroup(g) {   // ustaw bieżącą dziedzinę, dział i grupę (np. przy wejściu z „Twoich zestawów”)
   S = g.section; P = partOf(g); G = g; ROUNDS = groupRounds(g);
+  if (P) P.tabI = tabOf(P, g);
 }
 function enterSection(sec) {   // nauka zestawu z kilku grup: „grupa” to zestawy tej dziedziny
   S = sec; P = null; G = { id: "zestawy", name: "Twoje zestawy", range: "", section: sec, allId: null, rounds: [] };
@@ -5123,9 +5193,9 @@ function nextCard() {
   renderProgress();
   const card = pick(cur.st);
   if (!card) return finishRound();
-  const isImg = !!(card.x && card.x.img);
-  // fiszka obrazkowa: zawsze rysunek → nazwa struktury
-  const dir = isImg ? "lp" : store.dir === "mix" ? (Math.random() < .5 ? "lp" : "pl") : store.dir;
+  const isImg = !!(card.x && card.x.img), isFn = !!(card.x && card.x.fn);
+  // fiszka obrazkowa: zawsze rysunek → nazwa struktury; pytanie o funkcje: zawsze pytanie → odpowiedź
+  const dir = isImg || isFn ? "lp" : store.dir === "mix" ? (Math.random() < .5 ? "lp" : "pl") : store.dir;
   Object.assign(cur, { card, dir, phase: "ask" });
   const lat = dir === "lp";
   const v = isImg ? viewOf(card) : null;
@@ -5141,15 +5211,18 @@ function nextCard() {
     if (v.hlimg) $("c-img-ov").src = v.hlimg; else $("c-img-ov").removeAttribute("src");
   } else {
     $("c-prompt").textContent = lat ? card.l : card.p;
-    $("c-prompt").className = "prompt" + (lat && S.sides.italicA ? " lat" : "");
+    $("c-prompt").className = "prompt" + (isFn ? " q" : lat && S.sides.italicA ? " lat" : "");
   }
+  if (isFn) $("c-lang").textContent = "pytanie";
+  // odpowiedź o funkcjach jest długa – bez pola do wpisywania, tylko odsłonięcie
+  $("f-ask").hidden = isFn; $("b-check").hidden = isFn;
   $("c-new").hidden = card.seen;
   $("c-answer").hidden = true;
   $("f-input").value = "";
   $("f-input").disabled = false;
   $("f-input").placeholder = `Wpisz ${lat ? S.sides.bIn : S.sides.aIn} (opcjonalnie)…`;
   setPhase("ask");
-  if (matchMedia("(hover: hover)").matches) $("f-input").focus();
+  if (!isFn && matchMedia("(hover: hover)").matches) $("f-input").focus();
 }
 function setPhase(p) {
   cur.phase = p;
@@ -5162,9 +5235,10 @@ function reveal(typed) {
   if (cur.phase !== "ask") return;
   const { card, dir } = cur;
   const ans = dir === "lp" ? card.p : card.l;
-  $("c-anslabel").textContent = card.x && card.x.img ? (S.sides.ansLabel || "nazwa struktury") : dir === "lp" ? S.sides.bIn : S.sides.aIn;
+  const isFn = !!(card.x && card.x.fn);
+  $("c-anslabel").textContent = isFn ? "funkcje mięśnia" : card.x && card.x.img ? (S.sides.ansLabel || "nazwa struktury") : dir === "lp" ? S.sides.bIn : S.sides.aIn;
   $("c-anstext").textContent = ans;
-  $("c-anstext").className = "text" + (dir === "pl" && S.sides.italicA ? " lat" : "");
+  $("c-anstext").className = "text" + (isFn ? " fn" : dir === "pl" && S.sides.italicA ? " lat" : "");
   $("c-answer").hidden = false;
   renderExtra(card);
   $("f-input").disabled = true;
