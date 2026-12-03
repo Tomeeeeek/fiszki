@@ -87,7 +87,9 @@ body {
 .statsbtn svg { width: 15px; height: 15px; }
 .statsbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 @media (max-width: 400px) { .topbar { grid-template-columns: auto auto 1fr; } .adminswitch { grid-column: 2; } .statsbtn { grid-column: 3; } }
-@media (max-width: 370px) { .statsbtn { font-size: 0; gap: 0; } .statsbtn svg { width: 17px; height: 17px; } }
+@media (max-width: 480px) { .seg.adminswitch button { padding: 6px 10px; font-size: 13.5px; } }
+@media (max-width: 440px) { .topbar .statsbtn { font-size: 0; gap: 0; } .topbar .statsbtn svg { width: 17px; height: 17px; } }
+@media (max-width: 345px) { .seg.adminswitch button { padding: 6px 7px; font-size: 12.5px; } }
 /* ---------- powiadomienia ---------- */
 .bell { grid-column: 1; justify-self: start; position: relative; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; padding: 0; box-shadow: var(--shadow); }
 .bell svg { width: 20px; height: 20px; }
@@ -154,6 +156,19 @@ header.top h1.group { font-size: clamp(34px, 7.5vw, 48px); }
 .subhead:first-child { border-top: 0; }
 .subhead + .round { border-top: 0; }
 .round.soon { cursor: default; opacity: .6; }
+/* atlas */
+.atlas-sec { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.atlas-sec h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; margin: 0; }
+.atlas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.atile { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; }
+.atile:hover { border-color: var(--accent); }
+.atile img { width: 100%; height: 130px; object-fit: contain; background: #ffffff; border-radius: 8px; }
+.atile span { font-size: 12.5px; line-height: 1.3; padding: 0 2px 2px; }
+.atile small { display: block; color: var(--muted); font-size: 11.5px; }
+.atlas-list { display: flex; flex-direction: column; gap: 10px; }
+.ai-names { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-names .sbtn { white-space: normal; text-align: left; font-weight: 500; }
+.ai-names .sbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .gtabs { align-self: flex-start; flex-wrap: wrap; }
 .prompt.q { font-size: clamp(24px, 5.5vw, 34px); }
 .answer .text.fn { font-size: 17px; line-height: 1.5; white-space: pre-line; text-align: left; }
@@ -658,6 +673,7 @@ footer { font-size: 12.5px; color: var(--muted); text-align: center; }
     </div>
     <div class="seg adminswitch" id="adminswitch" role="group" aria-label="Przełącz widok" hidden>
       <button type="button" data-to="fiszki">Fiszki</button>
+      <button type="button" data-to="atlas">Atlas</button>
       <button type="button" data-to="admin">Użytkownicy</button>
     </div>
     <button type="button" class="back statsbtn" id="statsbtn" aria-pressed="false">
@@ -1023,6 +1039,42 @@ footer { font-size: 12.5px; color: var(--muted); text-align: center; }
     </div>
     <div class="wordlist" id="l-body"></div>
   </section>
+
+  <!-- ATLAS: wszystkie rysunki ze strony -->
+  <section id="v-atlas" class="wrap" style="gap:18px" hidden>
+    <header class="top">
+      <span class="eyebrow">Atlas</span>
+      <h1 class="group">Atlas rysunków</h1>
+      <p id="at-sub"></p>
+    </header>
+    <div class="field">
+      <label class="eyebrow" for="at-q">Szukaj struktury lub rysunku</label>
+      <input id="at-q" type="search" placeholder="np. guzek większy" maxlength="80" spellcheck="false" autocomplete="off">
+    </div>
+    <div id="at-body"></div>
+  </section>
+  <section id="v-atlasimg" class="wrap" style="gap:14px" hidden>
+    <div class="studybar">
+      <button type="button" class="back" id="ai-back">← Atlas</button>
+      <div class="title"><span id="ai-title" translate="no"></span><small id="ai-sub"></small></div>
+    </div>
+    <div class="cimg" id="ai-img">
+      <img id="ai-src" alt="Rysunek z atlasu">
+      <svg id="ai-hl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="hltips" id="ai-tips" aria-hidden="true"></div>
+      <img id="ai-ov" class="ovimg" alt="" aria-hidden="true" hidden>
+      <button type="button" class="zoombtn colorbtn" id="ai-color" aria-pressed="true" title="Kolorowe struktury">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.2" cy="5.6" r="3.4" fill="#e8823a"/><circle cx="10.8" cy="5.6" r="3.4" fill="#5aa9e6" fill-opacity=".9"/><circle cx="8" cy="10.4" r="3.4" fill="#5fc79a" fill-opacity=".9"/></svg>
+      </button>
+      <button type="button" class="zoombtn" id="ai-zoom" aria-label="Powiększ rysunek" title="Powiększ rysunek">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h5v1.6H4.7l3 3-1.1 1.1-3-3V7H2V2Zm12 12H9v-1.6h2.3l-3-3 1.1-1.1 3 3V9H14v5Z"/></svg>
+      </button>
+    </div>
+    <div class="panel atlas-list">
+      <span class="eyebrow" id="ai-hint">Kliknij nazwę, żeby zobaczyć strukturę na rysunku</span>
+      <div class="ai-names" id="ai-names"></div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -1087,7 +1139,10 @@ const EN = {
   "To nie jest Twój znajomy": "This is not your friend", "Wpisz pełne imię i nazwisko": "Enter your full name",
   "Za dużo zgłoszeń jednego dnia – spróbuj jutro": "Too many reports in one day – try tomorrow", "Zgłoszenie jest za długie": "The report is too long",
   // pasek górny, powiadomienia
-  "Powiadomienia": "Notifications", "Zamknij": "Close", "Przełącz widok": "Switch view", "Użytkownicy": "Users", "Statystyki": "Statistics",
+  "Powiadomienia": "Notifications", "Zamknij": "Close", "Przełącz widok": "Switch view", "Atlas": "Atlas", "Atlas rysunków": "Atlas of illustrations", "Wszystkie rysunki ze strony": "All illustrations on the site", "← Atlas": "← Atlas",
+  "Szukaj struktury lub rysunku": "Search for a structure or illustration", "np. guzek większy": "e.g. greater tubercle", "Nic nie znaleziono.": "Nothing found.",
+  "Kliknij nazwę, żeby zobaczyć strukturę na rysunku": "Click a name to see the structure in the illustration", "Na rysunku": "In the illustration", "Nazwa": "Name",
+  "Rysunek z atlasu": "Illustration from the atlas", "Kolorowe struktury": "Coloured structures", "Użytkownicy": "Users", "Statystyki": "Statistics",
   "Brak powiadomień. Pojawią się tu zaproszenia do znajomych, zdobyte osiągnięcia, nowe materiały i załatwione zgłoszenia.": "No notifications. Friend invitations, unlocked achievements, new material and resolved reports will appear here.",
   "Problem rozwiązany": "Problem solved", "Skarga rozpatrzona": "Complaint resolved", "Pomysł zrealizowany": "Idea implemented", "Zgłoszenie załatwione": "Report resolved",
   "Twoje zgłoszenia zostały załatwione": "Your reports have been resolved", "Twoje zgłoszenie zostało załatwione": "Your report has been resolved",
@@ -1298,7 +1353,7 @@ const EN_NUM = [   // liczba + odmieniony rzeczownik → liczba pojedyncza / mno
   [["fiszka", "fiszki", "fiszek"], "card", "cards"], [["słówko", "słówka", "słówek"], "word", "words"],
   [["rozpoznanie", "rozpoznania", "rozpoznań"], "diagnosis", "diagnoses"], [["pozycja", "pozycje", "pozycji"], "position", "positions"],
   [["grupa", "grupy", "grup"], "group", "groups"], [["zakładka", "zakładki", "zakładek"], "tab", "tabs"], [["zestaw", "zestawy", "zestawów"], "deck", "decks"],
-  [["rysunek", "rysunki", "rysunków"], "drawing", "drawings"], [["porcja", "porcje", "porcji", "porcjach"], "set", "sets"],
+  [["rysunek", "rysunki", "rysunków"], "drawing", "drawings"], [["struktura", "struktury", "struktur"], "structure", "structures"], [["porcja", "porcje", "porcji", "porcjach"], "set", "sets"],
   [["osoba", "osoby", "osób"], "person", "people"], [["aktywna", "aktywne", "aktywnych"], "active", "active"],
   [["wejście", "wejścia", "wejść"], "visit", "visits"], [["odpowiedź", "odpowiedzi"], "answer", "answers"],
   [["błąd", "błędy", "błędów"], "mistake", "mistakes"], [["dzień", "dni"], "day", "days"], [["nowe", "nowych"], "new", "new"],
@@ -3387,8 +3442,8 @@ function checkAnswer(typed, ans, dir) {
 const $ = id => document.getElementById(id);
 let lastView = "sections";   // ostatni widok fiszek – tu wraca przełącznik administratora
 function show(v) {
-  ["login", "admin", "find", "user", "me", "sections", "parts", "groups", "home", "sets", "make", "study", "done", "list"].forEach(n => $("v-" + n).hidden = n !== v);
-  if (!["admin", "find", "user", "login", "me"].includes(v)) lastView = v;
+  ["login", "admin", "find", "user", "me", "sections", "parts", "groups", "home", "sets", "make", "study", "done", "list", "atlas", "atlasimg"].forEach(n => $("v-" + n).hidden = n !== v);
+  if (!["admin", "find", "user", "login", "me", "atlas", "atlasimg"].includes(v)) lastView = v;
   $("topbar").hidden = v === "login" || !user;
   if ($("topbar").hidden) closeNotifs();
   $("statsbtn").setAttribute("aria-pressed", String(v === "me"));
@@ -3396,7 +3451,7 @@ function show(v) {
   $("lang-open").classList.toggle("off", v === "make");
   $("adminswitch").hidden = v === "login" || !user;   // zakładka „Użytkownicy” jest dla wszystkich
   $("adminswitch").querySelectorAll("button").forEach(b =>
-    b.setAttribute("aria-pressed", String((b.dataset.to === "admin") === ["admin", "user", "find"].includes(v))));
+    b.setAttribute("aria-pressed", String(b.dataset.to === (["admin", "user", "find"].includes(v) ? "admin" : ["atlas", "atlasimg"].includes(v) ? "atlas" : "fiszki"))));
 }
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nm = n => `<span translate="no">${esc(n)}</span>`;   // imię i nazwisko (bez tłumaczenia)
@@ -4337,6 +4392,7 @@ $("statsbtn").addEventListener("click", () => $("v-me").hidden || viewedFriend ?
 $("me-back").addEventListener("click", () => viewedFriend ? renderMe() : backToCards());
 $("adminswitch").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.to === "atlas") return renderAtlas();
   if (b.dataset.to !== "admin") return backToCards();
   user.admin ? loadAdmin() : openFind();   // zwykły użytkownik: wyszukiwarka zamiast listy
 });
@@ -5369,6 +5425,7 @@ function openZoom() {
 function closeZoom() {
   $("lightbox").hidden = true;
   if (!$("v-study").hidden) $("c-zoom").focus();
+  else if (!$("v-atlasimg").hidden) $("ai-zoom").focus();
 }
 $("c-zoom").addEventListener("click", openZoom);
 
@@ -5799,6 +5856,117 @@ $("showlist").addEventListener("click", () => {
   show("list");
 });
 $("l-back").addEventListener("click", renderHome);
+
+// ---------- atlas: wszystkie rysunki ze strony ----------
+// Zbierany z fiszek obrazkowych (raz, przy pierwszym otwarciu): rysunek → struktury z ich liniami.
+// Rysunek należy do pierwszej grupy, w której występuje (dziedzina › dział › grupa).
+let ATLAS = null, atlasCur = null, atlasSel = -1;
+function buildAtlas() {
+  const byImg = new Map(), list = [];
+  for (const g of ALL_GROUPS) for (const r of g.rounds) for (const w of r.words) {
+    const x = w[2];
+    if (!x || !x.img) continue;
+    const views = x.alts || [x], from = x.from || [w[0]];
+    views.forEach((v, i) => {
+      const l = from[i] || w[0], k = l.lastIndexOf(" – ");
+      let a = byImg.get(v.img);
+      if (!a) {
+        const desc = k < 0 ? (v.cat || l) : l.slice(0, k);
+        a = { img: v.img, imgc: v.imgc, desc, view: v.view, g, items: [], seen: new Set() };
+        byImg.set(v.img, a); list.push(a);
+      }
+      if (a.seen.has(w[1])) return;
+      a.seen.add(w[1]);
+      a.items.push({ name: w[1], hl: v.hl || [], tips: v.tips, nums: v.nums, hlimg: v.hlimg });
+    });
+  }
+  return list;
+}
+const atlasDesc = a => {
+  const d = LANG === "en" ? CARD_OPIS_EN[a.desc] || a.desc : a.desc;
+  return d.charAt(0).toLocaleUpperCase(LOC) + d.slice(1);
+};
+const atlasWhere = a => (partOf(a.g) ? partOf(a.g).name + " › " : "") + a.g.name;
+const fold = t => t.toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+function renderAtlas() {
+  if (!user) return showLogin();
+  ATLAS = ATLAS || buildAtlas();
+  $("at-sub").textContent = `Wszystkie rysunki ze strony · ${ATLAS.length} ${plural(ATLAS.length, "rysunek", "rysunki", "rysunków")}`;
+  renderAtlasBody();
+  show("atlas");
+}
+function renderAtlasBody() {
+  const q = fold($("at-q").value.trim());
+  const hit = a => !q || fold(atlasDesc(a)).includes(q) || a.items.some(it => fold(it.name).includes(q));
+  let html = "";
+  for (const sec of SECTIONS) {
+    const items = ATLAS.filter(a => a.g.section === sec && hit(a));
+    if (!items.length) continue;
+    html += `<div class="atlas-sec"><h2>${esc(sec.name)}</h2>`;
+    let last = null;
+    for (const a of items) {
+      const w = atlasWhere(a);
+      if (w !== last) { html += (last === null ? "" : "</div>") + `<span class="eyebrow">${esc(w)}</span><div class="atlas-grid">`; last = w; }
+      const n = a.items.length, m = q ? a.items.filter(it => fold(it.name).includes(q)) : [];
+      html += `<button type="button" class="atile" data-atlas="${ATLAS.indexOf(a)}"><img src="${a.imgc || a.img}" alt="" loading="lazy">
+        <span translate="no">${esc(atlasDesc(a))}<small>${m.length ? esc(m.map(it => it.name).slice(0, 2).join(", ")) + (m.length > 2 ? " …" : "")
+          : `${n} ${plural(n, "struktura", "struktury", "struktur")}`}</small></span></button>`;
+    }
+    html += "</div></div>";
+  }
+  $("at-body").innerHTML = html || `<p class="empty">Nic nie znaleziono.</p>`;
+}
+$("at-q").addEventListener("input", renderAtlasBody);
+$("at-body").addEventListener("click", e => {
+  const b = e.target.closest("[data-atlas]"); if (!b) return;
+  const a = ATLAS[+b.dataset.atlas], q = fold($("at-q").value.trim());
+  openAtlasImg(a, q ? a.items.findIndex(it => fold(it.name).includes(q)) : -1);
+});
+function openAtlasImg(a, sel) {
+  atlasCur = a;
+  $("ai-title").textContent = atlasDesc(a);
+  $("ai-sub").textContent = atlasWhere(a) + (a.view ? ` · widok ${a.view}` : "");
+  $("ai-color").hidden = !a.imgc;
+  // z jedną strukturą bez linii (np. pozycje gimnastyczne) lista nazw to po prostu podpis rysunku
+  const lines = a.items.some(it => it.hl.length || it.nums);
+  $("ai-hint").textContent = lines ? "Kliknij nazwę, żeby zobaczyć strukturę na rysunku" : a.items.length > 1 ? "Na rysunku" : "Nazwa";
+  $("ai-names").innerHTML = a.items.map((it, i) => lines
+    ? `<button type="button" class="sbtn" data-ai="${i}" aria-pressed="false" translate="no">${esc(it.name)}</button>`
+    : `<b translate="no">${esc(it.name)}</b>`).join("");
+  setAtlasColor();
+  selectAtlas(sel);
+  show("atlasimg");
+  window.scrollTo(0, 0);
+}
+function setAtlasColor() {
+  const a = atlasCur, col = annColor() && a.imgc;
+  $("ai-src").src = col ? a.imgc : a.img;
+  $("ai-color").setAttribute("aria-pressed", String(annColor()));
+}
+function selectAtlas(i) {
+  atlasSel = i;
+  const it = atlasCur.items[i];
+  document.querySelectorAll("#ai-names [data-ai]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.ai === i)));
+  const h = it ? highlightSVG(it.hl, it.tips, it.nums) : { svg: "", tips: "" };
+  $("ai-hl").innerHTML = h.svg; $("ai-tips").innerHTML = h.tips;
+  $("ai-ov").hidden = !(it && it.hlimg);
+  if (it && it.hlimg) $("ai-ov").src = it.hlimg; else $("ai-ov").removeAttribute("src");
+}
+$("ai-names").addEventListener("click", e => {
+  const b = e.target.closest("[data-ai]"); if (!b) return;
+  selectAtlas(+b.dataset.ai === atlasSel ? -1 : +b.dataset.ai);   // drugie kliknięcie chowa linię
+});
+$("ai-color").addEventListener("click", () => { store.annColor = !annColor(); save(); setAtlasColor(); });
+$("ai-zoom").addEventListener("click", () => {
+  $("lb-img").src = $("ai-src").src;
+  $("lb-hl").innerHTML = $("ai-hl").innerHTML;
+  $("lb-tips").innerHTML = $("ai-tips").innerHTML;
+  $("lb-ov").hidden = $("ai-ov").hidden;
+  if (!$("ai-ov").hidden) $("lb-ov").src = $("ai-ov").src;
+  $("lightbox").hidden = false;
+  $("lb-close").focus();
+});
+$("ai-back").addEventListener("click", () => { show("atlas"); });
 
 $("testbanner").hidden = !IS_TEST;
 if (LANG === "en") { $("b-yes").querySelector("kbd").textContent = "Y"; $("b-mid").querySelector("kbd").textContent = "M"; }
