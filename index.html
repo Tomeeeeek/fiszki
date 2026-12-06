@@ -1314,7 +1314,7 @@ const EN = {
   "Rozpoznania w neurologii": "Neurological diagnoses", "Rozpoznania w innych dziedzinach medycznych": "Diagnoses from other medical specialties",
   "Anatomia prawidłowa": "Normal anatomy", "Struktury kości, stawów, więzadeł i mięśni na rysunkach": "Structures of bones, joints, ligaments and muscles in illustrations",
   "Układ kostny": "Skeletal system", "Kości kończyn, czaszki i kręgosłupa": "Bones of the limbs, skull and vertebral column", "Stawy i więzadła": "Joints and ligaments",
-  "Więzadła i torebki stawowe": "Ligaments and joint capsules", "Układ mięśniowy": "Muscular system", "Mięśnie kończyn": "Muscles of the limbs",
+  "Więzadła i torebki stawowe": "Ligaments and joint capsules", "Układ mięśniowy": "Muscular system", "Pod kolokwium": "For the test", "Fiszki typowo pod kolokwia": "Flashcards aimed at tests", "Mięśnie kończyn": "Muscles of the limbs",
   "Kształcenie ruchowe": "Motor education", "Nazewnictwo pozycji i ćwiczeń gimnastycznych na rysunkach": "Terminology of gymnastic positions and exercises in illustrations",
   "Pozycje i ćwiczenia gimnastyczne": "Gymnastic positions and exercises", "nazewnictwo gimnastyczne na rysunkach": "gymnastic terminology in illustrations",
   "Chwyty": "Grips", "rodzaje chwytów": "types of grips", "Ustawienia przy ławeczce": "Bench positions",
@@ -3307,6 +3307,8 @@ const SECTIONS = [
     unit: ["fiszka", "fiszki", "fiszek"], groups: [...ANATOMIA, ...STAWY, ...MIESNIE, ...MIESNIE_FN],
     // dodatkowy poziom: dział → grupy → porcje
     parts: [
+      // fiszki typowo pod kolokwia – grupy dojdą później (pusty dział pokazuje się jako „wkrótce”)
+      { id: "kolokwium", name: "Pod kolokwium", desc: "Fiszki typowo pod kolokwia", groups: [] },
       { id: "kostny", name: "Układ kostny", desc: "Kości kończyn, czaszki i kręgosłupa", groups: ANATOMIA },
       { id: "wiezadla", name: "Stawy i więzadła", desc: "Więzadła i torebki stawowe", groups: STAWY },
       { id: "miesniowy", name: "Układ mięśniowy", desc: "Mięśnie kończyn, głowy i grzbietu", groups: [...MIESNIE, ...MIESNIE_FN],
