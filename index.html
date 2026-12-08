@@ -232,6 +232,24 @@ header.top h1.group { font-size: clamp(34px, 7.5vw, 48px); }
 .makebar .btn.del { flex: 0 1 auto; color: var(--bad); }
 .makebar .err { flex: 1 1 100%; color: var(--bad); font-size: 14px; }
 .makebar .err[hidden] { display: none; }
+/* Moje fiszki: edytor porcji (wiersz = pytanie, odpowiedź, usuń) */
+.ownhead, .ownrow { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 8px; align-items: center; }
+.ownrows { display: flex; flex-direction: column; gap: 8px; }
+.ownrow input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; min-width: 0; }
+.ownrow input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.ownrow .odel { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 15px; }
+.ownrow .odel:hover { border-color: var(--bad); color: var(--bad); }
+.ownpaste summary { cursor: pointer; font-weight: 600; }
+.ownpaste[open] summary { margin-bottom: 4px; }
+.ownpaste .btn { align-self: flex-start; flex: 0 0 auto; }
+.ownnote { margin: 0; font-size: 14px; color: var(--muted); }
+@media (max-width: 520px) {
+  .ownhead { display: none; }
+  .ownrow { grid-template-columns: 1fr 40px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .ownrow .oq { grid-column: 1; grid-row: 1; }
+  .ownrow .oa { grid-column: 1; grid-row: 2; }
+  .ownrow .odel { grid-column: 2; grid-row: 1 / 3; }
+}
 .langbtn.off { display: none; }
 .mkgroup { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
 .mkgroup summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; cursor: pointer; font-weight: 600; list-style: none; }
@@ -972,6 +990,38 @@ footer { font-size: 12.5px; color: var(--muted); text-align: center; }
     </div>
   </section>
 
+  <!-- MOJE FISZKI: TWORZENIE / EDYCJA PORCJI -->
+  <section id="v-own" class="wrap" style="gap:18px" hidden>
+    <div class="studybar"><button type="button" class="back" id="o-back">← Anuluj</button></div>
+    <header class="top">
+      <span class="eyebrow" id="o-eyebrow">Nowa porcja</span>
+      <h1 class="group">Moje fiszki</h1>
+      <p>Wpisz pytanie i odpowiedź. Jeśli poprawnych odpowiedzi jest kilka, rozdziel je przecinkiem – zaliczona zostanie każda z nich.</p>
+    </header>
+    <div class="panel">
+      <label class="field"><span class="eyebrow">Nazwa porcji</span>
+        <input id="o-name" type="text" maxlength="50" placeholder="np. Kości ręki" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="panel">
+      <div class="ownhead" aria-hidden="true"><span class="eyebrow">Pytanie</span><span class="eyebrow">Odpowiedź</span><span></span></div>
+      <div class="ownrows" id="o-rows"></div>
+      <button type="button" class="linkbtn" id="o-add">+ Dodaj fiszkę</button>
+    </div>
+    <details class="panel ownpaste" id="o-paste">
+      <summary>Wklej całą listę</summary>
+      <p class="ownnote">Każda fiszka w osobnej linii: pytanie i odpowiedź oddzielone myślnikiem (–), średnikiem albo tabulatorem (np. dwie kolumny skopiowane z Excela).</p>
+      <textarea id="o-text" class="fb-text" rows="6" spellcheck="false" placeholder="os – kość&#10;musculus – mięsień"></textarea>
+      <button type="button" class="btn" id="o-import">Dodaj z listy</button>
+      <p class="ownnote" id="o-imsg" hidden></p>
+    </details>
+    <div class="makebar">
+      <span class="cnt" id="o-count"></span>
+      <span class="err" id="o-err" hidden></span>
+      <button type="button" class="btn del" id="o-del" hidden>Usuń porcję</button>
+      <button type="button" class="btn primary" id="o-save">Zapisz porcję</button>
+    </div>
+  </section>
+
   <!-- NAUKA -->
   <section id="v-study" class="wrap" style="gap:16px" hidden>
     <div class="studybar">
@@ -1246,7 +1296,19 @@ const EN = {
   "Nadaj zestawowi nazwę.": "Give the deck a name.", "Wybierz co najmniej jeden rysunek.": "Choose at least one drawing.",
   "Zaznacz co najmniej jedną fiszkę.": "Select at least one card.", "W tej grupie masz już zestaw o tej nazwie.": "You already have a deck with this name in this group.",
   "Unerwienie": "Innervation", "Unaczynienie": "Blood supply",
-  "Zapisano zmiany w zestawie": "Deck changes saved", "Usunięto zestaw": "Deck deleted",
+  "Zapisano zmiany w zestawie": "Deck changes saved", "Moje fiszki": "My flashcards", "brak fiszek": "no flashcards", "napisz własne fiszki: pytanie i odpowiedź": "write your own flashcards: question and answer",
+  "Własne fiszki": "Own flashcards", "Nowa porcja fiszek": "New set of flashcards", "wpisz pytania i odpowiedzi albo wklej całą listę": "type questions and answers or paste a whole list",
+  "Nowa porcja": "New set", "Edytuj porcję": "Edit set", "Nazwa porcji": "Set name", "np. Kości ręki": "e.g. Bones of the hand", "Pytanie": "Question", "Odpowiedź": "Answer",
+  "pytanie": "question", "odpowiedź": "answer", "+ Dodaj fiszkę": "+ Add flashcard", "Wklej całą listę": "Paste a whole list", "Dodaj z listy": "Add from list",
+  "Usuń porcję": "Delete set", "Zapisz porcję": "Save set", "Usuń fiszkę": "Delete flashcard", "Porcja jest jeszcze pusta.": "The set is still empty.",
+  "Nadaj porcji nazwę.": "Give the set a name.", "Masz już porcję o tej nazwie.": "You already have a set with this name.", "Dodaj co najmniej jedną fiszkę.": "Add at least one flashcard.",
+  "Zapisano zmiany w porcji": "Set changes saved", "Usunięto porcję": "Set deleted", "Wklej najpierw listę.": "Paste a list first.", "pytanie → odpowiedź": "question → answer", "odpowiedź → pytanie": "answer → question",
+  "Wpisz pytanie i odpowiedź. Jeśli poprawnych odpowiedzi jest kilka, rozdziel je przecinkiem – zaliczona zostanie każda z nich.": "Type a question and its answer. If there are several correct answers, separate them with commas – each of them will be accepted.",
+  "Każda fiszka w osobnej linii: pytanie i odpowiedź oddzielone myślnikiem (–), średnikiem albo tabulatorem (np. dwie kolumny skopiowane z Excela).": "One flashcard per line: question and answer separated by a dash (–), a semicolon or a tab (e.g. two columns copied from Excel).",
+  "Nie masz jeszcze własnych fiszek. Utwórz pierwszą porcję – wpisz pytania i odpowiedzi albo wklej całą listę.": "You have no flashcards of your own yet. Create your first set – type questions and answers or paste a whole list.",
+  "Nie rozpoznano żadnej fiszki – oddziel pytanie od odpowiedzi myślnikiem (–), średnikiem albo tabulatorem.": "No flashcards recognised – separate the question from the answer with a dash (–), a semicolon or a tab.",
+  "fiszki napisane przez Ciebie": "flashcards written by you", "własna porcja": "your own set", "Fiszki napisane przez Ciebie": "Flashcards written by you",
+  "Usunięto zestaw": "Deck deleted",
   "znajomi widzą moje zestawy w moim profilu": "friends can see my decks on my profile", "Zestawy": "Decks", "ukryty": "hidden",
   "Znajomi widzą Twoje zestawy": "Your friends can see your decks", "Twoje zestawy są ukryte przed znajomymi": "Your decks are hidden from friends",
   "Udostępnione zestawy": "Shared decks", "Dodaj do moich zestawów": "Add to my decks", "✓ w Twoich zestawach": "✓ in your decks",
@@ -3485,13 +3547,13 @@ function checkAnswer(typed, ans, dir) {
 const $ = id => document.getElementById(id);
 let lastView = "sections";   // ostatni widok fiszek – tu wraca przełącznik administratora
 function show(v) {
-  ["login", "admin", "find", "user", "me", "sections", "parts", "groups", "home", "sets", "make", "study", "done", "list", "atlas", "atlasimg"].forEach(n => $("v-" + n).hidden = n !== v);
+  ["login", "admin", "find", "user", "me", "sections", "parts", "groups", "home", "sets", "make", "study", "done", "list", "atlas", "atlasimg", "own"].forEach(n => $("v-" + n).hidden = n !== v);
   if (!["admin", "find", "user", "login", "me", "atlas", "atlasimg"].includes(v)) lastView = v;
   $("topbar").hidden = v === "login" || !user;
   if ($("topbar").hidden) closeNotifs();
   $("statsbtn").setAttribute("aria-pressed", String(v === "me"));
-  $("fb-open").hidden = v === "login" || v === "make" || !user;   // kreator zestawu ma własny pasek na dole
-  $("lang-open").classList.toggle("off", v === "make");
+  $("fb-open").hidden = v === "login" || v === "make" || v === "own" || !user;   // kreator zestawu ma własny pasek na dole
+  $("lang-open").classList.toggle("off", v === "make" || v === "own");
   $("adminswitch").hidden = v === "login" || !user;   // zakładka „Użytkownicy” jest dla wszystkich
   $("adminswitch").querySelectorAll("button").forEach(b =>
     b.setAttribute("aria-pressed", String(b.dataset.to === (["admin", "user", "find"].includes(v) ? "admin" : ["atlas", "atlasimg"].includes(v) ? "atlas" : "fiszki"))));
@@ -3604,6 +3666,11 @@ function buildProgress() {
       rounds: mySets().map((z, i) => { const r = setRound(z), st = store.rounds[z.id], x = store.stats[z.id] || {}, done = store.done.includes(z.id);
         return { id: z.id, name: shareSets() ? z.name : "Zestaw " + (i + 1), range: shareSets() ? r.range : "ukryty", all: true, total: r.words.length,
           mastered: st ? counts(st).c[MASTER] : done ? r.words.length : 0, status: st ? "w trakcie" : done ? "ukończona" : "nowa",
+          yes: x.yes || 0, mid: x.mid || 0, no: x.no || 0, done: x.done || 0 }; }) }] : [])
+    .concat(myOwn().length ? [{ id: "moje", name: "Moje fiszki", section: "Własne fiszki",
+      rounds: myOwn().map((z, i) => { const st = store.rounds[z.id], x = store.stats[z.id] || {}, done = store.done.includes(z.id), total = z.cards.length;
+        return { id: z.id, name: "Porcja " + (i + 1), range: `${total} ${plural(total, "fiszka", "fiszki", "fiszek")}`, all: false, total,
+          mastered: st ? counts(st).c[MASTER] : done ? total : 0, status: st ? "w trakcie" : done ? "ukończona" : "nowa",
           yes: x.yes || 0, mid: x.mid || 0, no: x.no || 0, done: x.done || 0 }; }) }] : []),
     hard: Object.entries(store.hard).sort((a, b) => b[1] - a[1]).slice(0, 10)
       .map(([l, n]) => ({ l, p: WORD_PL.get(l) || "", n })),
@@ -3649,7 +3716,7 @@ const timeTileHTML = t => `<span class="k">Czas nauki</span><b>${fmtTime(t.total
 // Ustawienia (kierunek, losowanie, tryb, kolory) zostają na urządzeniu. store.sv – wersja stanu z bazy,
 // na której bazuje przeglądarka (baza odrzuca zapis na starszej wersji → łączymy i zapisujemy ponownie).
 // store.owner – czyj to stan; inne konto na tym samym urządzeniu zaczyna od swojego stanu z bazy.
-const SYNC_KEYS = ["rounds", "done", "stats", "hard", "days", "ach", "rt", "tm", "sets", "share"];
+const SYNC_KEYS = ["rounds", "done", "stats", "hard", "days", "ach", "rt", "tm", "sets", "share", "own"];
 const touchRound = id => { store.rt = store.rt || {}; store.rt[id] = Date.now(); };
 const ownerOf = u => ((u && (u.email || u.name)) || "").toLowerCase();
 function syncPayload() {
@@ -3694,6 +3761,9 @@ function mergeState(a, b) {   // a – przeglądarka, b – baza
     ...(a.share || b.share ? { share: ((a.share && a.share.t) || 0) >= ((b.share && b.share.t) || 0) ? a.share : b.share } : {}),
     ...(() => { const sets = maxObj(a.sets, b.sets, (p, q) => ((p && p.t) || 0) >= ((q && q.t) || 0) ? p : q);
       return Object.keys(sets).length ? { sets } : {}; })(),
+    // własne fiszki (porcje): id → porcja; wygrywa nowsza zmiana (t), usunięte zostają jako { del: true }
+    ...(() => { const own = maxObj(a.own, b.own, (p, q) => ((p && p.t) || 0) >= ((q && q.t) || 0) ? p : q);
+      return Object.keys(own).length ? { own } : {}; })(),
   };
 }
 // porównanie niezależne od kolejności kluczy (baza zapisuje jsonb z posortowanymi kluczami)
@@ -4691,11 +4761,19 @@ function renderSections() {
       <span class="meta"><span class="chip${n ? " prog" : ""}">${n ? `${n} ${plural(n, "zestaw", "zestawy", "zestawów")}` : "brak zestawów"}</span></span>
       <span class="range">${n ? "własne porcje z wybranych fiszek" : "utwórz własną porcję w dowolnej grupie"}</span>
     </button>`;
+  })() + (() => {
+    const list = myOwn(), n = list.reduce((k, z) => k + z.cards.length, 0);
+    return `<button type="button" class="round mine" data-own="1">
+      <span class="num">✎</span><span class="name">Moje fiszki</span>
+      <span class="meta"><span class="chip${n ? " prog" : ""}">${n ? `${n} ${plural(n, "fiszka", "fiszki", "fiszek")}` : "brak fiszek"}</span></span>
+      <span class="range">${n ? `${list.length} ${plural(list.length, "porcja", "porcje", "porcji")} z fiszkami napisanymi przez Ciebie` : "napisz własne fiszki: pytanie i odpowiedź"}</span>
+    </button>`;
   })();
   show("sections");
 }
 $("sections").addEventListener("click", e => {
   if (e.target.closest("[data-sets]")) return renderSets();
+  if (e.target.closest("[data-own]")) return openOwn();
   const b = e.target.closest("[data-section]");
   if (b) { S = SECTIONS[+b.dataset.section]; P = null; S.parts ? renderParts() : renderGroups(); }
 });
@@ -4774,7 +4852,7 @@ $("g-tabs").addEventListener("click", e => {
 $("groups").addEventListener("click", e => {
   const b = e.target.closest("[data-group]"); if (b) openGroup(+b.dataset.group);
 });
-$("h-back").addEventListener("click", renderGroups);
+$("h-back").addEventListener("click", () => G && G.own ? renderSections() : renderGroups());
 
 // ---------- menu grupy ----------
 // Ustawienia nauki (kierunek, kolejność, zaliczenie, nowe fiszki) to jeden blok – przenoszony między menu grupy
@@ -4793,19 +4871,30 @@ function placeSettings(slot, sides) {
 }
 function renderHome() {
   fromSets = false;
+  const own = !!G.own;
+  if (own) G.rounds = ownRounds();   // moje fiszki mogły się zmienić (edytor, inne urządzenie)
   ROUNDS = groupRounds(G);   // własne zestawy mogły się zmienić (kreator, inne urządzenie)
   const parts = G.rounds.length - 1;
   $("h-title").textContent = G.name;
   const total = allRound(G).words.length;
-  $("h-eyebrow").textContent = S.name;
-  $("h-sub").textContent = `${G.range} · ${total} ${units(total)} w ${parts} ${parts === 1 ? "porcji" : "porcjach"}`;
+  $("h-eyebrow").textContent = own ? "Własne fiszki" : S.name;
+  $("h-back").textContent = own ? "← Dziedziny" : "← Grupy";
+  $("h-sub").textContent = own && !parts ? "Nie masz jeszcze własnych fiszek. Utwórz pierwszą porcję – wpisz pytania i odpowiedzi albo wklej całą listę."
+    : `${G.range} · ${total} ${units(total)} w ${parts} ${parts === 1 ? "porcji" : "porcjach"}`;
   $("showlist").textContent = `Pokaż listę wszystkich ${unitOf()[2]}`;
+  $("showlist").hidden = !total;
   placeSettings("h-settings-slot", S.images ? null : S.sides);   // fiszki obrazkowe mają jeden kierunek
   const nG = G.rounds.length;
-  $("rounds").innerHTML = ROUNDS.slice(0, nG).map((r, i) =>
+  $("rounds").innerHTML = own
+    // moje fiszki: porcje użytkownika (powtórka całości dopiero przy co najmniej dwóch), na końcu nowa porcja
+    ? ROUNDS.slice(0, nG).map((r, i) => r.id === G.allId && nG < 3 ? "" : roundHTML(r, i)).join("")
+      + `<button type="button" class="round newset" data-newown="1"><span class="num">+</span>
+      <span class="name">Nowa porcja fiszek</span><span class="meta"></span>
+      <span class="range">wpisz pytania i odpowiedzi albo wklej całą listę</span></button>`
+    : ROUNDS.slice(0, nG).map((r, i) =>
     (r.sub && r.sub !== (ROUNDS[i - 1] || {}).sub ? `<div class="subhead">${esc(r.sub)}</div>` : "") + roundHTML(r, i)).join("")
     // własne zestawy: pod wszystkimi porcjami, na końcu przycisk tworzenia nowego
-    + (G.fn ? "" : `<div class="subhead">Twoje zestawy</div>` + ROUNDS.slice(nG).map((r, i) => roundHTML(r, nG + i)).join("")
+    + (G.fn || own ? "" : `<div class="subhead">Twoje zestawy</div>` + ROUNDS.slice(nG).map((r, i) => roundHTML(r, nG + i)).join("")
     + `<button type="button" class="round newset" data-newset="1"><span class="num">+</span>
       <span class="name">Utwórz własny zestaw</span><span class="meta"></span>
       <span class="range">${S.images ? "wybierz rysunki – zestaw obejmie wszystkie fiszki z nich" : `wybierz ${unitOf()[1]} z tej grupy`}</span></button>`);
@@ -4823,11 +4912,12 @@ function renderHome() {
       bar = `<span class="minibar">${c.map((n, b) => `<span style="width:${n / total * 100}%;background:${BOXCOL[b]}"></span>`).join("")}</span>`;
     } else chip = isDone ? `<span class="chip done">✓ ukończona</span>` : `<span class="chip">${r.words.length} ${units(r.words.length)}</span>`;
     const reset = (st ? `<span class="reset" role="button" tabindex="0" data-reset="${r.id}">zacznij od nowa</span>` : "")
-      + (r.custom ? `<span class="reset" role="button" tabindex="0" data-edit="${r.id}">edytuj</span>` : "");
+      + (r.custom ? `<span class="reset" role="button" tabindex="0" data-edit="${r.id}">edytuj</span>` : "")
+      + (r.own ? `<span class="reset" role="button" tabindex="0" data-ownedit="${r.id}">edytuj</span>` : "");
     const num = r.id === G.allId ? "∑" : r.custom ? "★" : i + 1;
     return `<button type="button" class="round${r.id === G.allId ? " all" : ""}${r.custom ? " mine" : ""}" data-round="${i}">
       <span class="num">${num}</span>
-      <span class="name">${r.custom ? `<span translate="no">${esc(r.name)}</span>` : r.name}${st ? " · w trakcie" : ""}</span>
+      <span class="name">${r.custom || r.own ? `<span translate="no">${esc(r.name)}</span>` : r.name}${st ? " · w trakcie" : ""}</span>
       <span class="meta">${chip}${bar}${reset}</span>
       <span class="range">${r.range}${st ? ` · ${st.mode === "custom" ? `zaliczenie po ${st.need}` : "SuperMemo"}${st.all ? " · wszystkie od razu" : ""}` : ""}</span>
     </button>`;
@@ -4841,13 +4931,16 @@ $("shuffle").addEventListener("change", e => { store.shuffle = e.target.checked;
 $("rounds").addEventListener("click", e => {
   const ed = e.target.closest("[data-edit]");
   if (ed) { e.stopPropagation(); return openMake(ed.dataset.edit, "home"); }
+  const oe = e.target.closest("[data-ownedit]");
+  if (oe) { e.stopPropagation(); return openOwnEdit(oe.dataset.ownedit); }
+  if (e.target.closest("[data-newown]")) return openOwnEdit(null);
   if (e.target.closest("[data-newset]")) return openMake(null, "home");
   const r = e.target.closest("[data-reset]");
   if (r) { e.stopPropagation(); delete store.rounds[r.dataset.reset]; touchRound(r.dataset.reset); save(); renderHome(); return; }
   const b = e.target.closest("[data-round]"); if (b) startRound(+b.dataset.round);
 });
 $("rounds").addEventListener("keydown", e => {
-  const r = e.target.closest("[data-reset], [data-edit]");
+  const r = e.target.closest("[data-reset], [data-edit], [data-ownedit]");
   if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); r.click(); }
 });
 
@@ -5185,6 +5278,150 @@ $("m-del").addEventListener("click", () => {
   closeMake();
 });
 
+// ---------- moje fiszki ----------
+// Fiszki napisane przez użytkownika (pytanie – odpowiedź), pogrupowane w porcje. Widzi je tylko autor.
+// store.own: id → { id, name, cards: [[pytanie, odpowiedź], …], c: utworzenie, t: czas zmiany } (usunięta: { id, del: true, t }).
+// Zapis na koncie (SYNC_KEYS), postęp nauki – jak każdej porcji w store.rounds pod id porcji.
+// Pytanie jest kluczem postępu fiszki (w[0]), więc w porcji nie może się powtarzać.
+const OWN_MAX = 500, OWN_TOTAL = 3000, OWN_LEN = 200;
+const OWN_SEC = { id: "moje", name: "Moje fiszki", desc: "Fiszki napisane przez Ciebie", own: true, unit: ["fiszka", "fiszki", "fiszek"],
+  sides: { a: "pytanie", b: "odpowiedź", aIn: "pytanie", bIn: "odpowiedź", italicA: false }, groups: [] };
+const OWN_G = { id: "moje", name: "Moje fiszki", range: "fiszki napisane przez Ciebie", section: OWN_SEC, allId: "own-all", own: true, rounds: [] };
+OWN_SEC.groups.push(OWN_G);
+const myOwn = () => Object.values(store.own || {}).filter(z => z && !z.del && Array.isArray(z.cards) && z.cards.length)
+  .sort((a, b) => (a.c || a.t) - (b.c || b.t));
+function ownRounds() {
+  const rs = myOwn().map(z => ({ id: z.id, name: z.name, own: true, words: z.cards.map(([q, a]) => [q, a]),
+    range: "własna porcja" }));
+  const seen = new Set();
+  rs.push({ id: OWN_G.allId, name: "Powtórka całości", range: "wszystkie porcje razem",
+    words: rs.flatMap(r => r.words).filter(w => !seen.has(w[0]) && seen.add(w[0])) });
+  return rs;
+}
+function openOwn() {   // kafelek „Moje fiszki” na stronie głównej
+  S = OWN_SEC; P = null; G = OWN_G; fromSets = false;
+  renderHome();
+  window.scrollTo(0, 0);
+}
+let ow = null;   // edytowana porcja: { id, delArm }
+const ownClean = v => v.replace(/\s+/g, " ").trim().slice(0, OWN_LEN);
+function ownRow(q, a) {
+  const d = document.createElement("div");
+  d.className = "ownrow";
+  d.innerHTML = `<input class="oq" type="text" maxlength="${OWN_LEN}" placeholder="pytanie" aria-label="Pytanie" autocomplete="off" spellcheck="false" translate="no">
+    <input class="oa" type="text" maxlength="${OWN_LEN}" placeholder="odpowiedź" aria-label="Odpowiedź" autocomplete="off" spellcheck="false" translate="no">
+    <button type="button" class="odel" aria-label="Usuń fiszkę" title="Usuń fiszkę">✕</button>`;
+  d.querySelector(".oq").value = q || ""; d.querySelector(".oa").value = a || "";
+  return d;
+}
+const ownRowsData = () => [...$("o-rows").children].map(d => [ownClean(d.querySelector(".oq").value), ownClean(d.querySelector(".oa").value)]);
+function ownEnsureBlank() {   // na końcu zawsze jeden pusty wiersz – wpisywanie dodaje kolejny
+  const rows = $("o-rows").children, last = rows[rows.length - 1];
+  if (!last || last.querySelector(".oq").value.trim() || last.querySelector(".oa").value.trim()) $("o-rows").appendChild(ownRow());
+}
+function ownCount() {
+  const n = ownRowsData().filter(([q, a]) => q && a).length;
+  $("o-count").innerHTML = n ? `W porcji: <b>${n}</b> ${plural(n, "fiszka", "fiszki", "fiszek")}` : "Porcja jest jeszcze pusta.";
+}
+function openOwnEdit(id) {
+  const z = id && (store.own || {})[id];
+  ow = { id: z && !z.del ? z.id : null, delArm: false };
+  $("o-eyebrow").textContent = ow.id ? "Edytuj porcję" : "Nowa porcja";
+  $("o-name").value = ow.id ? z.name : "";
+  $("o-rows").innerHTML = "";
+  if (ow.id) z.cards.forEach(([q, a]) => $("o-rows").appendChild(ownRow(q, a)));
+  ownEnsureBlank();
+  $("o-text").value = ""; $("o-imsg").hidden = true; $("o-paste").open = false;
+  $("o-del").hidden = !ow.id; $("o-del").textContent = "Usuń porcję";
+  $("o-err").hidden = true;
+  ownCount();
+  show("own");
+  window.scrollTo(0, 0);
+  if (!ow.id && matchMedia("(hover: hover)").matches) $("o-name").focus();
+}
+function closeOwn() { ow = null; renderHome(); }
+$("o-back").addEventListener("click", closeOwn);
+$("o-rows").addEventListener("input", () => { ownEnsureBlank(); ownCount(); $("o-err").hidden = true; });
+$("o-rows").addEventListener("click", e => {
+  const b = e.target.closest(".odel"); if (!b) return;
+  const row = b.closest(".ownrow"), next = row.nextElementSibling || row.previousElementSibling;
+  row.remove(); ownEnsureBlank(); ownCount();
+  if (next) next.querySelector(".oq").focus();
+});
+$("o-rows").addEventListener("keydown", e => {   // Enter: pytanie → odpowiedź → następna fiszka
+  if (e.key !== "Enter" || e.isComposing) return;
+  e.preventDefault();
+  const row = e.target.closest(".ownrow"); if (!row) return;
+  if (e.target.classList.contains("oq")) return row.querySelector(".oa").focus();
+  ownEnsureBlank();
+  const next = row.nextElementSibling; if (next) next.querySelector(".oq").focus();
+});
+$("o-add").addEventListener("click", () => {
+  ownEnsureBlank();
+  const rows = $("o-rows").children; rows[rows.length - 1].querySelector(".oq").focus();
+});
+// wklejona lista: „pytanie – odpowiedź” w liniach; separator: tabulator, myślnik ze spacjami, średnik, „=”
+function parseOwnList(text) {
+  const cards = [], bad = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const m = line.match(/^(.*?)(?:\t+|\s+[–—-]\s+|\s*;\s*|\s+=\s+)(.*)$/);
+    const q = m && ownClean(m[1]), a = m && ownClean(m[2]);
+    if (q && a) cards.push([q, a]); else bad.push(line);
+  }
+  return { cards, bad };
+}
+$("o-import").addEventListener("click", () => {
+  const { cards, bad } = parseOwnList($("o-text").value);
+  const msg = $("o-imsg");
+  if (!cards.length) { msg.textContent = bad.length ? "Nie rozpoznano żadnej fiszki – oddziel pytanie od odpowiedzi myślnikiem (–), średnikiem albo tabulatorem." : "Wklej najpierw listę."; msg.hidden = false; return; }
+  // zastąp pusty wiersz na końcu, dopisz nowe fiszki
+  [...$("o-rows").children].forEach(d => { if (!d.querySelector(".oq").value.trim() && !d.querySelector(".oa").value.trim()) d.remove(); });
+  cards.forEach(([q, a]) => $("o-rows").appendChild(ownRow(q, a)));
+  ownEnsureBlank(); ownCount();
+  $("o-text").value = "";
+  msg.textContent = `Dodano ${cards.length} ${plural(cards.length, "fiszkę", "fiszki", "fiszek")}.` + (bad.length ? ` Pominięto ${bad.length} ${plural(bad.length, "linię", "linie", "linii")} bez separatora: „${bad.slice(0, 3).join("”, „")}”${bad.length > 3 ? "…" : ""}` : "");
+  msg.hidden = false;
+});
+$("o-save").addEventListener("click", () => {
+  const name = $("o-name").value.trim().replace(/\s+/g, " ");
+  const err = (m, el) => { $("o-err").textContent = m; $("o-err").hidden = false; if (el) el.focus(); };
+  if (!name) return err("Nadaj porcji nazwę.", $("o-name"));
+  if (myOwn().some(z => z.id !== ow.id && z.name.toLowerCase() === name.toLowerCase())) return err("Masz już porcję o tej nazwie.", $("o-name"));
+  const rows = [...$("o-rows").children], cards = [], seen = new Map();
+  for (const [i, d] of rows.entries()) {
+    const q = ownClean(d.querySelector(".oq").value), a = ownClean(d.querySelector(".oa").value);
+    if (!q && !a) continue;
+    if (!q) return err(`Fiszka ${i + 1}: wpisz pytanie.`, d.querySelector(".oq"));
+    if (!a) return err(`Fiszka ${i + 1}: wpisz odpowiedź.`, d.querySelector(".oa"));
+    const k = q.toLowerCase();
+    if (seen.has(k)) return err(`Pytanie „${q}” jest w porcji dwa razy (fiszki ${seen.get(k) + 1} i ${i + 1}). Zmień jedno z nich albo połącz odpowiedzi przecinkiem.`, d.querySelector(".oq"));
+    seen.set(k, i); cards.push([q, a]);
+  }
+  if (!cards.length) return err("Dodaj co najmniej jedną fiszkę.");
+  if (cards.length > OWN_MAX) return err(`W jednej porcji może być najwyżej ${OWN_MAX} fiszek – podziel je na kilka porcji.`);
+  const others = myOwn().filter(z => z.id !== ow.id).reduce((n, z) => n + z.cards.length, 0);
+  if (others + cards.length > OWN_TOTAL) return err(`Razem możesz mieć najwyżej ${OWN_TOTAL} własnych fiszek.`);
+  store.own = store.own || {};
+  const old = ow.id && store.own[ow.id];
+  const id = ow.id || "own-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  store.own[id] = { id, name, cards, c: (old && old.c) || Date.now(), t: Date.now() };
+  if (store.rounds[id]) touchRound(id);   // postęp dopasuje się do nowego składu przy rozpoczęciu nauki
+  save();
+  toast(old ? "Zapisano zmiany w porcji" : "Utworzono porcję „" + name + "”");
+  closeOwn();
+});
+$("o-del").addEventListener("click", () => {
+  if (!ow || !ow.id) return;
+  if (!ow.delArm) { ow.delArm = true; $("o-del").textContent = "Na pewno? Kliknij ponownie"; return; }
+  store.own[ow.id] = { id: ow.id, del: true, t: Date.now() };
+  delete store.rounds[ow.id]; touchRound(ow.id);
+  store.done = store.done.filter(x => x !== ow.id);
+  save();
+  toast("Usunięto porcję");
+  closeOwn();
+});
+
 // ---------- nauka ----------
 let cur = null; // { ri, st, card, dir, phase: 'ask'|'grade'|'next' }
 
@@ -5254,7 +5491,7 @@ function startRound(ri) {
     if (cx.has(c.l)) { if (cx.get(c.l)) c.x = cx.get(c.l); else delete c.x; c.p = cp.get(c.l); }   // c.p – odpowiedź w bieżącym języku
   }
   cur = { ri, st: store.rounds[r.id] };
-  $("s-title").innerHTML = `${r.custom ? `<span translate="no">${esc(r.name)}</span>` : r.name}<small>${r.range} · ${modeFull(cur.st)}</small>`;
+  $("s-title").innerHTML = `${r.custom || r.own ? `<span translate="no">${esc(r.name)}</span>` : r.name}<small>${r.range} · ${modeFull(cur.st)}</small>`;
   show("study");
   nextCard();
 }
@@ -5900,7 +6137,7 @@ document.addEventListener("keydown", e => {
 $("showlist").addEventListener("click", () => {
   $("l-title").textContent = G.name;
   $("l-body").innerHTML = G.rounds.filter(r => r.id !== G.allId).map(r =>
-    `<h2>${r.name}<small>${r.range}</small></h2><table class="tbl">${r.words.map(([l, p]) =>
+    `<h2>${G.own ? `<span translate="no">${esc(r.name)}</span>` : r.name}<small>${r.range}</small></h2><table class="tbl">${r.words.map(([l, p]) =>
       `<tr><td translate="no">${esc(showL(l))}</td><td translate="no">${esc(p)}</td></tr>`).join("")}</table>`).join("");
   show("list");
 });
